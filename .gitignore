@@ -3,6 +3,7 @@ node_modules/
 .build/
 out/
 release/
+dist/
 qa/*
 !qa/manual-checklist.md
 *.log
