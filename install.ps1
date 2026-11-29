@@ -138,7 +138,24 @@ function Invoke-Download([string]$Url, [string]$OutFile) {
 }
 
 function Get-Text([string]$Url) {
-  try { return (Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 60).Content } catch { return $null }
+  $text = $null
+  try {
+    $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 60
+    $content = $resp.Content
+    if ($content -is [byte[]]) { $text = [System.Text.Encoding]::UTF8.GetString($content) } else { $text = [string]$content }
+    if ($text) { return $text }
+  } catch { }
+  # curl fallback: some Windows TLS stacks fail the revocation check on release-assets CDN
+  try {
+    $tmp = [System.IO.Path]::GetTempFileName()
+    & curl.exe -sSL --ssl-no-revoke --retry 2 -o $tmp $Url
+    if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $tmp)) {
+      $text = Get-Content -LiteralPath $tmp -Raw -ErrorAction SilentlyContinue
+    }
+    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+    if ($text) { return $text }
+  } catch { }
+  return $null
 }
 
 function Expand-Zip([string]$Zip, [string]$Destination) {
