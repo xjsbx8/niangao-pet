@@ -1,0 +1,259 @@
+{
+  "coreSha256": "8070ae657fab075a35c9195039fe574d65aa6ff70f58dcc5e873704d82a36861",
+  "method": "local-pose-warp",
+  "states": {
+    "idle": [
+      {
+        "frame": "idle/idle-01.png",
+        "operation": "idle local pose 1",
+        "sha256": "82a568d66e86fea1cb71b733d6e91845cf5a6b5b0fcad4d335eddefd5efce2a4"
+      },
+      {
+        "frame": "idle/idle-02.png",
+        "operation": "idle local pose 2",
+        "sha256": "f5a0e83a824c6f77d31b22de75255b0806a5c92cff03be056206ea06e66f90c3"
+      },
+      {
+        "frame": "idle/idle-03.png",
+        "operation": "idle local pose 3",
+        "sha256": "d75561f2ccf5a7537a502abbf45a55518a3d1c15676120ba3740a661a74180b7"
+      },
+      {
+        "frame": "idle/idle-04.png",
+        "operation": "idle local pose 4",
+        "sha256": "93517ce606e916ff11f5899c5bb7604348ebf38069225617b102a7931a7156ae"
+      }
+    ],
+    "blink": [
+      {
+        "frame": "blink/blink-01.png",
+        "operation": "eyelid scale phase 1",
+        "sha256": "db7f097edd1cd949d49cb1420bcdd5bf2d5556c8bcff8ed9d25b5957fdc39218"
+      },
+      {
+        "frame": "blink/blink-02.png",
+        "operation": "eyelid scale phase 2",
+        "sha256": "9d8023e3fb7aa164a4d296ba4c240d99f7302e03b2fcce1c0f551bbf96b2595c"
+      },
+      {
+        "frame": "blink/blink-03.png",
+        "operation": "eyelid scale phase 3",
+        "sha256": "07e56d841c75d086529f365609a5ba5414a4e28cdb73f48772ba089ffdc2db45"
+      },
+      {
+        "frame": "blink/blink-04.png",
+        "operation": "eyelid scale phase 4",
+        "sha256": "127ad27376c058ad01d10cea351ac768f51bd05914e4aa0a9634e6488a2f6eaa"
+      },
+      {
+        "frame": "blink/blink-05.png",
+        "operation": "eyelid scale phase 5",
+        "sha256": "5433c54cce0f7defcfe65a1c9cf52ff1d0f5b688c9b44a33ebc10994e8e0c254"
+      }
+    ],
+    "happy": [
+      {
+        "frame": "happy/happy-01.png",
+        "operation": "click squash and foot feedback 1",
+        "sha256": "a9f54c91466f49c57a1fa576c782c39f613676282794ac6c7a7733f8038f9537"
+      },
+      {
+        "frame": "happy/happy-02.png",
+        "operation": "click squash and foot feedback 2",
+        "sha256": "b4cefb7f2b3b23c191aae28de5cd0be82632298a8cff9372592657e83a6e9e87"
+      },
+      {
+        "frame": "happy/happy-03.png",
+        "operation": "click squash and foot feedback 3",
+        "sha256": "ae62c2e7332951e9e3360d2a966bd05efb324d8f769ec4c92ad709d88b87fa1e"
+      },
+      {
+        "frame": "happy/happy-04.png",
+        "operation": "click squash and foot feedback 4",
+        "sha256": "b4cb367569e00299aeac470d56ece27206ba4ec4c23f02f9c759b97ad5047dad"
+      },
+      {
+        "frame": "happy/happy-05.png",
+        "operation": "click squash and foot feedback 5",
+        "sha256": "22e355aaf545be99ff9abb40a5528de85ea2fdf8102721dad858f113447af022"
+      }
+    ],
+    "stare": [
+      {
+        "frame": "stare/stare-01.png",
+        "operation": "progressive uncanny eye scale 1",
+        "sha256": "456a4a6a55e9284bb48967d37e42f2ff0ac544ba882863dec815ea91826e0802"
+      },
+      {
+        "frame": "stare/stare-02.png",
+        "operation": "progressive uncanny eye scale 2",
+        "sha256": "6654026987112567051496b84595cd7b890714cef3697407b2027bbef5ce8268"
+      },
+      {
+        "frame": "stare/stare-03.png",
+        "operation": "progressive uncanny eye scale 3",
+        "sha256": "15ea26e2ab2a2c1460f592531073909a4c2f8ceb542e2317507b1c17bd2515f2"
+      },
+      {
+        "frame": "stare/stare-04.png",
+        "operation": "progressive uncanny eye scale 4",
+        "sha256": "6d129274cc3156334e84c416c8ad17e94936083f01e85eee7996b4c14a2879c3"
+      },
+      {
+        "frame": "stare/stare-05.png",
+        "operation": "progressive uncanny eye scale 5",
+        "sha256": "c68cf3e6133bfa839036aae71ac9d58435f266291fbd3ba731f249aff09442d0"
+      },
+      {
+        "frame": "stare/stare-06.png",
+        "operation": "progressive uncanny eye scale 6",
+        "sha256": "9ac0881df19ef5437f60d2418a4db76608684489dc25cd26440a41fc4566d0a2"
+      }
+    ],
+    "cheese": [
+      {
+        "frame": "cheese/cheese-01.png",
+        "operation": "cheese approach bite and chew 1",
+        "sha256": "933ffba16d9b813e6b51a1ad0e417e8cf3c9adae44a21f23d90be25eebb50103"
+      },
+      {
+        "frame": "cheese/cheese-02.png",
+        "operation": "cheese approach bite and chew 2",
+        "sha256": "9879987949d075f8cd4b9a4371c4105795fc4f2d8d03d932733901ce408120d8"
+      },
+      {
+        "frame": "cheese/cheese-03.png",
+        "operation": "cheese approach bite and chew 3",
+        "sha256": "7b768bb1e5648663ccf2eae2b644630fa2d88ac2f9f9ddcfe2767b41af01f044"
+      },
+      {
+        "frame": "cheese/cheese-04.png",
+        "operation": "cheese approach bite and chew 4",
+        "sha256": "1d06507c22882285bed2ffdb0453d2b498048fb8383e71bbeb44fc94d1a95f93"
+      },
+      {
+        "frame": "cheese/cheese-05.png",
+        "operation": "cheese approach bite and chew 5",
+        "sha256": "914acff1c91020fc4b793d8d16f0f6cd6d34849dc851c61cd743586c11b461ad"
+      },
+      {
+        "frame": "cheese/cheese-06.png",
+        "operation": "cheese approach bite and chew 6",
+        "sha256": "f2dcafb6ced7ad68304985fb96cc44f7fd2ea4839e8c0407c6983801446758da"
+      }
+    ],
+    "gravity": [
+      {
+        "frame": "gravity/gravity-01.png",
+        "operation": "levitation and independent foot curl 1",
+        "sha256": "47ae8bab6eabdca18a0d144621fb8aa6355234ff373359ef48e9e8e583dc1b60"
+      },
+      {
+        "frame": "gravity/gravity-02.png",
+        "operation": "levitation and independent foot curl 2",
+        "sha256": "bc92722c9f6e3cb9da462edac9890d7456f6856821283d8901f6aee447f9d4fb"
+      },
+      {
+        "frame": "gravity/gravity-03.png",
+        "operation": "levitation and independent foot curl 3",
+        "sha256": "89035edc85391c5b98fced5dcaf68f533e37be8667dfb0bd2c4e63be531916c3"
+      },
+      {
+        "frame": "gravity/gravity-04.png",
+        "operation": "levitation and independent foot curl 4",
+        "sha256": "662f2743f772c56d920cf7d8bd004e7e30e5e67c4e2837f12106c0f1516477c6"
+      },
+      {
+        "frame": "gravity/gravity-05.png",
+        "operation": "levitation and independent foot curl 5",
+        "sha256": "6842b6814f3cdd522f3d3b03757d94667ec342d8091424773e32f8cb650b7997"
+      },
+      {
+        "frame": "gravity/gravity-06.png",
+        "operation": "levitation and independent foot curl 6",
+        "sha256": "4ba91d32a73c9b0bb4a82396d07a07a583b38a7eac51e6b26ea15abff84f28d1"
+      }
+    ],
+    "notify": [
+      {
+        "frame": "notify/notify-01.png",
+        "operation": "reminder wide-eye pulse 1",
+        "sha256": "3867d0033313fbf1e7ee6951d533b23b832866bb2e305ecc27e18f38d8b21e25"
+      },
+      {
+        "frame": "notify/notify-02.png",
+        "operation": "reminder wide-eye pulse 2",
+        "sha256": "761cad65f73b02949fb47968dc6333fa3caadd43f8ae22ae906ccd19ef594b6c"
+      },
+      {
+        "frame": "notify/notify-03.png",
+        "operation": "reminder wide-eye pulse 3",
+        "sha256": "36a8dfdde56305ba116edbd13e8f5424ba5540ad0ae60e37070921869d891438"
+      },
+      {
+        "frame": "notify/notify-04.png",
+        "operation": "reminder wide-eye pulse 4",
+        "sha256": "bb8fc67907bfe3356f86d345d0985e20a3d411973a2bced54f5beeae18049f23"
+      },
+      {
+        "frame": "notify/notify-05.png",
+        "operation": "reminder wide-eye pulse 5",
+        "sha256": "e400010407eb6b28a0eac1b6553e2912b63ab933b708ff42406950a5d73906c8"
+      }
+    ],
+    "drag": [
+      {
+        "frame": "drag/drag-01.png",
+        "operation": "drag head counter-motion and foot flail 1",
+        "sha256": "c8ba8f547bfb42b5f41b87dcff9b15fb166cffe8c5c2d44a67f10a57fd5b7c74"
+      },
+      {
+        "frame": "drag/drag-02.png",
+        "operation": "drag head counter-motion and foot flail 2",
+        "sha256": "6f46fdaa7bdcc379ff07dc18343ffa4d7f10cbc4cd8c563321afbf5bfb829c62"
+      },
+      {
+        "frame": "drag/drag-03.png",
+        "operation": "drag head counter-motion and foot flail 3",
+        "sha256": "665a734b5ff482ef2f0b6f1fb561467c42ebdf72d87f89353bc457aa183c49e4"
+      },
+      {
+        "frame": "drag/drag-04.png",
+        "operation": "drag head counter-motion and foot flail 4",
+        "sha256": "d318bcecf4f0a986799f176a505eb12d5d8dd7c3c710300f3e3c4d5433f4aaad"
+      },
+      {
+        "frame": "drag/drag-05.png",
+        "operation": "drag head counter-motion and foot flail 5",
+        "sha256": "82a568d66e86fea1cb71b733d6e91845cf5a6b5b0fcad4d335eddefd5efce2a4"
+      }
+    ],
+    "peek": [
+      {
+        "frame": "peek/peek-01.png",
+        "operation": "edge peek upper-body lean 1",
+        "sha256": "5ddbcdc0dc3a0b0640cf8664a64fe8bf6dc2643584d1e6b45803b139276e480a"
+      },
+      {
+        "frame": "peek/peek-02.png",
+        "operation": "edge peek upper-body lean 2",
+        "sha256": "6e72ba20a5bada6e330e086ae13cf5f171ab276b94deb3df974f01e90a6646dd"
+      },
+      {
+        "frame": "peek/peek-03.png",
+        "operation": "edge peek upper-body lean 3",
+        "sha256": "392cc153a87f3b467bafb3e65d27b23912893ab6f61114bdd788a7801009d0b3"
+      },
+      {
+        "frame": "peek/peek-04.png",
+        "operation": "edge peek upper-body lean 4",
+        "sha256": "cda91e384ec144842e344afc0eaaada086de7c93c068440ad487cf93f4380c06"
+      },
+      {
+        "frame": "peek/peek-05.png",
+        "operation": "edge peek upper-body lean 5",
+        "sha256": "06ef476ba3680f3afa7634d78e5db77155e44e7100f5ef1db9945e0209ac3ec5"
+      }
+    ]
+  }
+}

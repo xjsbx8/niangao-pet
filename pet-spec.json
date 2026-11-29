@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 5,
+  "app": {
+    "name": "年糕桌宠",
+    "appId": "com.doubao.niangao.pet",
+    "version": "1.0.0",
+    "language": "zh-CN"
+  },
+  "targets": {
+    "windows": {
+      "enabled": true,
+      "arch": "x64"
+    },
+    "macos": {
+      "enabled": false,
+      "arch": "current"
+    }
+  },
+  "character": {
+    "inputType": "single-image",
+    "coreAsset": "core-ip.png",
+    "displayName": "年糕",
+    "archetype": "fantasy",
+    "personality": [
+      "平静",
+      "诡异",
+      "魔性",
+      "冷幽默"
+    ],
+    "preserveTraits": [
+      "桃粉色高耸Dome头身一体轮廓",
+      "四只独立圆脚",
+      "超大黑色亮面眼睛与水平白色高光",
+      "极小的鼻子与水平嘴",
+      "暖白轮廓光与右下星芒",
+      "平静脸与离谱动作形成反差"
+    ],
+    "style": "preserve",
+    "mirrorSafe": false
+  },
+  "assetPipeline": {
+    "backgroundMode": "semantic-cutout",
+    "segmentationBackend": "rembg",
+    "subjectKind": "illustration",
+    "generationBackground": "transparent-grid",
+    "backgroundTolerance": 24,
+    "edgeFeather": 8,
+    "safeMargin": 32,
+    "targetOccupancy": 0.76
+  },
+  "experience": {
+    "theme": {
+      "primary": "#E98C78",
+      "accent": "#FFD36A",
+      "background": "#FFF4E8",
+      "surface": "#FFFBF7",
+      "text": "#3D292C",
+      "muted": "#947579",
+      "cornerRadius": 24
+    },
+    "petSizing": {
+      "baseWindowPx": 220,
+      "defaultScale": 0.8
+    },
+    "interactions": [
+      {
+        "id": "sudden-stare",
+        "emoji": "👁️",
+        "label": "突然触动",
+        "stateId": "stare",
+        "durationMs": 1200,
+        "affectionGain": 2,
+        "feedback": [
+          "别动，我正在触动。",
+          "眼睛先动了，脑子还没。",
+          "这场凝视毫无征兆。"
+        ]
+      },
+      {
+        "id": "feed-cheese",
+        "emoji": "🧀",
+        "label": "投喂芝士",
+        "stateId": "cheese",
+        "durationMs": 1200,
+        "affectionGain": 4,
+        "feedback": [
+          "芝士已签收，表情暂时不变。",
+          "嚼归嚼，严肃归严肃。",
+          "这一口值得半秒触动。"
+        ]
+      },
+      {
+        "id": "gravity-quit",
+        "emoji": "🌀",
+        "label": "重力辞职",
+        "stateId": "gravity",
+        "durationMs": 1320,
+        "affectionGain": 3,
+        "feedback": [
+          "重力今天不上班。",
+          "脚还在，地心引力没了。",
+          "先飘一下，理由稍后补。"
+        ]
+      }
+    ]
+  },
+  "motion": {
+    "breathing": {
+      "enabled": true,
+      "periodMs": 3200,
+      "scaleX": 0.006,
+      "scaleY": 0.014
+    },
+    "squashStretch": {
+      "enabled": true,
+      "durationMs": 300,
+      "intensity": 0.08
+    },
+    "idleIntervalMs": {
+      "min": 7000,
+      "max": 16000
+    }
+  },
+  "features": {
+    "transparentWindow": true,
+    "drag": true,
+    "tray": true,
+    "edgeSnap": true,
+    "reminders": true,
+    "interactions": true,
+    "relationship": true,
+    "filePocket": false,
+    "dashboard": true,
+    "typingReaction": false,
+    "autonomousMovement": false
+  },
+  "states": [
+    {
+      "id": "idle",
+      "triggers": [
+        "app:start",
+        "ambient:idle"
+      ],
+      "frames": [
+        "idle/idle-01.png",
+        "idle/idle-02.png",
+        "idle/idle-03.png",
+        "idle/idle-04.png"
+      ],
+      "frameDurationMs": 420,
+      "loop": true,
+      "priority": 0,
+      "interrupt": "resume",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "blink",
+      "triggers": [
+        "ambient:blink"
+      ],
+      "frames": [
+        "blink/blink-01.png",
+        "blink/blink-02.png",
+        "blink/blink-03.png",
+        "blink/blink-04.png",
+        "blink/blink-05.png"
+      ],
+      "frameDurationMs": 75,
+      "loop": false,
+      "priority": 10,
+      "interrupt": "restart",
+      "cooldownMs": 800,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "happy",
+      "triggers": [
+        "pointer:tap"
+      ],
+      "frames": [
+        "happy/happy-01.png",
+        "happy/happy-02.png",
+        "happy/happy-03.png",
+        "happy/happy-04.png",
+        "happy/happy-05.png"
+      ],
+      "frameDurationMs": 90,
+      "loop": false,
+      "priority": 30,
+      "interrupt": "restart",
+      "cooldownMs": 350,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "stare",
+      "triggers": [
+        "interaction:sudden-stare",
+        "ambient:random"
+      ],
+      "frames": [
+        "stare/stare-01.png",
+        "stare/stare-02.png",
+        "stare/stare-03.png",
+        "stare/stare-04.png",
+        "stare/stare-05.png",
+        "stare/stare-06.png"
+      ],
+      "frameDurationMs": 180,
+      "loop": false,
+      "priority": 50,
+      "interrupt": "restart",
+      "cooldownMs": 1600,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "cheese",
+      "triggers": [
+        "interaction:feed-cheese"
+      ],
+      "frames": [
+        "cheese/cheese-01.png",
+        "cheese/cheese-02.png",
+        "cheese/cheese-03.png",
+        "cheese/cheese-04.png",
+        "cheese/cheese-05.png",
+        "cheese/cheese-06.png"
+      ],
+      "frameDurationMs": 190,
+      "loop": false,
+      "priority": 55,
+      "interrupt": "restart",
+      "cooldownMs": 1400,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "gravity",
+      "triggers": [
+        "interaction:gravity-quit"
+      ],
+      "frames": [
+        "gravity/gravity-01.png",
+        "gravity/gravity-02.png",
+        "gravity/gravity-03.png",
+        "gravity/gravity-04.png",
+        "gravity/gravity-05.png",
+        "gravity/gravity-06.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": false,
+      "priority": 55,
+      "interrupt": "restart",
+      "cooldownMs": 1800,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "notify",
+      "triggers": [
+        "reminder:due"
+      ],
+      "frames": [
+        "notify/notify-01.png",
+        "notify/notify-02.png",
+        "notify/notify-03.png",
+        "notify/notify-04.png",
+        "notify/notify-05.png"
+      ],
+      "frameDurationMs": 140,
+      "loop": false,
+      "priority": 90,
+      "interrupt": "restart",
+      "cooldownMs": 600,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "drag",
+      "triggers": [
+        "window:drag"
+      ],
+      "frames": [
+        "drag/drag-01.png",
+        "drag/drag-02.png",
+        "drag/drag-03.png",
+        "drag/drag-04.png",
+        "drag/drag-05.png"
+      ],
+      "frameDurationMs": 110,
+      "loop": false,
+      "priority": 100,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "peek",
+      "triggers": [
+        "window:edge-snap"
+      ],
+      "frames": [
+        "peek/peek-01.png",
+        "peek/peek-02.png",
+        "peek/peek-03.png",
+        "peek/peek-04.png",
+        "peek/peek-05.png"
+      ],
+      "frameDurationMs": 130,
+      "loop": false,
+      "priority": 80,
+      "interrupt": "restart",
+      "cooldownMs": 500,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "mirrorSafe": false
+    }
+  ],
+  "storage": {
+    "userData": "app-user-data",
+    "filePocket": "documents-app-name"
+  },
+  "build": {
+    "windows": {
+      "arch": "x64",
+      "installer": "squirrel",
+      "portable": "zip"
+    },
+    "macos": {
+      "arch": "current",
+      "diskImage": "dmg",
+      "portable": "zip"
+    },
+    "timeoutMinutes": 45,
+    "unsigned": true
+  }
+}

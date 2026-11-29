@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws:;">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>桌宠小屋</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    #dashboard {
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+    .card {
+      background: var(--surface, #ffffff);
+      border-radius: var(--radius, 24px);
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      min-height: 0;
+      overflow: hidden;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .pet-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--background, #fff7ed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+    .pet-info h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text, #3a2a20);
+      margin-bottom: 4px;
+    }
+    .pet-info p {
+      font-size: 13px;
+      color: var(--muted, #9a7b6a);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-item {
+      background: var(--background, #fff7ed);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted, #9a7b6a);
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text, #3a2a20);
+    }
+    .stat-value small {
+      font-size: 12px;
+      font-weight: normal;
+      color: var(--muted, #9a7b6a);
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text, #3a2a20);
+      margin-bottom: 12px;
+    }
+    .interactions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .interaction-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--background, #fff7ed);
+      color: var(--text, #3a2a20);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .interaction-btn:hover {
+      background: var(--accent, #ffc987);
+      transform: translateY(-1px);
+    }
+    .settings-group {
+      margin-bottom: 16px;
+    }
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--background, #fff7ed);
+    }
+    .setting-item:last-child {
+      border-bottom: none;
+    }
+    .setting-label {
+      font-size: 14px;
+      color: var(--text, #3a2a20);
+    }
+    .setting-desc {
+      font-size: 12px;
+      color: var(--muted, #9a7b6a);
+    }
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--muted, #9a7b6a);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle.active {
+      background: var(--primary, #ff8a24);
+    }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .toggle.active::after {
+      transform: translateX(20px);
+    }
+    .size-selector {
+      display: flex;
+      gap: 8px;
+    }
+    .size-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--accent, #ffc987);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text, #3a2a20);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .size-btn.active {
+      background: var(--primary, #ff8a24);
+      border-color: var(--primary, #ff8a24);
+      color: white;
+    }
+    .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--background, #fff7ed);
+      border-radius: 50%;
+      color: var(--muted, #9a7b6a);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .close-btn:hover {
+      background: var(--accent, #ffc987);
+      color: var(--text, #3a2a20);
+    }
+    .content-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+    }
+    .content-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .content-scroll::-webkit-scrollbar-thumb {
+      background: var(--accent, #ffc987);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="dashboard">
+    <div class="card" style="position: relative; flex: 1; display: flex; flex-direction: column;">
+      <button class="close-btn" id="close-btn">×</button>
+      <div class="content-scroll">
+        <div class="header">
+          <div class="pet-avatar"><img id="pet-avatar-image" class="pet-avatar-image" alt="年糕"></div>
+          <div class="pet-info">
+            <h2 id="pet-name">桌宠</h2>
+            <p id="pet-personality">正在加载角色信息</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-label">💕 好感度</div>
+            <div class="stat-value" id="affection">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">😊 心情</div>
+            <div class="stat-value" id="mood">80</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">🎯 今日互动</div>
+            <div class="stat-value" id="today-interactions">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">⏰ 陪伴时长</div>
+            <div class="stat-value" id="companion-minutes">0<small>分钟</small></div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="section-title">✨ 互动</div>
+          <div class="interactions" id="interactions-list">
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="section-title">🍳 混沌厨房</div>
+          <div class="game-modes" id="game-modes">
+            <button class="game-mode-btn" type="button" data-game-mode="story">🍳 六步主剧情<small>做芝士火鸡面年糕</small></button>
+            <button class="game-mode-btn" type="button" data-game-mode="endless">🥹 表情包逃生<small>随机异变 · 无尽难度</small></button>
+            <button class="game-mode-btn" type="button" data-game-mode="rush">🤪 60 秒大乱炖<small>节拍 · 连击 · 偷菜</small></button>
+          </div>
+          <div class="game-launch-status" id="game-launch-status" aria-live="polite">选择玩法后进入全屏 3D 厨房</div>
+        </div>
+
+        <div class="settings-group">
+          <div class="section-title">⚙️ 设置</div>
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">置顶显示</div>
+              <div class="setting-desc">桌宠窗口始终在最前面</div>
+            </div>
+            <div class="toggle active" id="toggle-always-on-top"></div>
+          </div>
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">鼠标穿透</div>
+              <div class="setting-desc">点击穿透到后面的窗口</div>
+            </div>
+            <div class="toggle" id="toggle-click-through"></div>
+          </div>
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">桌宠大小</div>
+              <div class="setting-desc">调整桌宠显示大小</div>
+            </div>
+            <div class="size-selector" id="size-selector">
+              <button class="size-btn" data-scale="0.65">小</button>
+              <button class="size-btn active" data-scale="0.8">标准</button>
+              <button class="size-btn" data-scale="1">大</button>
+              <button class="size-btn" data-scale="1.2">超大</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-view" hidden>
+    <button id="exit-game-btn" type="button" aria-label="退出游戏并返回小屋">← 返回小屋</button>
+
+
+    <!-- Full-Viewport 3D Miniature Diorama Stage -->
+    <div id="webgl-stage"></div>
+
+    <!-- 2D Overlay for Floating Popups, Meme Danmaku & Cursor Sparkles -->
+    <canvas id="fx-overlay"></canvas>
+    <div id="endless-meme-burst" aria-hidden="true">🥹</div>
+
+    <!-- Tactile Paper Grain -->
+    <div class="paper-grain"></div>
+
+    <!-- Sleek Multi-CDN Loader / Diagnostic Pill -->
+    <div id="loading-pill" class="bento-pill">
+        <div id="loading-spinner" class="spinner"></div>
+        <div id="loading-title" style="font-weight:900;font-size:15px;">正在搭建 3D 治愈厨房...</div>
+        <div id="loading-sub" style="font-size:12px;color:rgba(51,37,29,0.75);font-weight:700;">正在加载 Three.js r128 3D 引擎</div>
+        <button id="retry-load-btn" type="button" class="bento-btn hidden" style="padding:7px 14px;font-size:12px;background:#FCD34D;" data-game-action="window.location.reload()">
+            🔄 重新加载 3D 引擎
+        </button>
+    </div>
+
+    <!-- Iris Curtain Transition -->
+    <div id="curtain">
+        <div id="curtain-emoji" style="font-size:56px;margin-bottom:10px;">🍳</div>
+        <div id="curtain-text" class="art-subtitle" style="font-size:clamp(24px,4vw,42px);">进入 3D 治愈厨房...</div>
+        <div id="curtain-sub" style="color:rgba(254,243,199,0.82);font-size:12px;font-weight:800;margin-top:8px;letter-spacing:2px;">MINIATURE 3D DIORAMA STUDIO</div>
+    </div>
+
+    <!-- Top Compact Bento HUD -->
+    <header class="top-hud">
+        <div class="hud-group hud-left">
+            <button type="button" data-game-action="Game.goHome()" class="bento-pill brand-btn" title="返回 3D 首页">
+                <canvas id="hud-octo-icon" width="32" height="32"></canvas>
+                <span class="hide-sm">章鱼小厨 3D</span>
+            </button>
+
+            <div class="switcher-shell">
+                <button type="button" id="chapter-cook-btn" data-game-action="Game.startCookChapter()" class="bento-btn active-tab hud-tab-btn">
+                    🍳 主剧情·做芝士年糕
+                </button>
+                <button type="button" id="chapter-escape-btn" data-game-action="Game.startEscapeChapter()" class="bento-btn hud-tab-btn">
+                    🍡 番外篇·无尽逃生
+                </button>
+                <button type="button" id="chapter-rush-btn" data-game-action="Game.startRushMode()" class="bento-btn hud-tab-btn">
+                    🤪 魔性大乱炖
+                </button>
+            </div>
+
+            <nav id="escape-subnav" class="switcher-shell hidden">
+                <span class="bento-btn subnav-btn active-tab">🥹 无尽模式 · 精神状态未知</span>
+            </nav>
+        </div>
+
+        <div class="hud-group">
+            <div class="bento-pill stats-pill">
+                <span id="stat-bar-label">💖 治愈值</span>
+                <div class="bar-track"><div id="heat-bar" class="bar-fill"></div></div>
+                <span>✨<span id="score-val">0</span></span>
+                <span id="combo-badge" class="combo-tag hidden">x1</span>
+            </div>
+
+            <button type="button" data-game-action="Game.resetCamera()" class="bento-btn hud-icon-btn btn-sky" title="视角复位">
+                🎥<span class="hide-md">视角复位</span>
+            </button>
+
+            <button type="button" id="overdrive-toggle" data-game-action="Game.toggleOverdrive()" class="bento-btn hud-icon-btn btn-pink" title="切换鬼畜模式">
+                🤪<span class="hide-md">鬼畜模式</span>
+            </button>
+
+            <button type="button" id="bgm-toggle" data-game-action="SoundEngine.toggleBGM()" class="bento-btn hud-icon-btn" title="切换 BGM">
+                <span id="bgm-icon">🎵</span>
+            </button>
+
+            <button type="button" data-game-action="UI.toggleSynthDrawer()" class="bento-btn hud-icon-btn btn-amber" title="ASMR 拟音台">
+                🎛️<span class="hide-md">ASMR拟音台</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Non-Occluding Hero Screen Overlay -->
+    <div id="hero-overlay">
+        <div class="bento-pill hero-banner">
+            <div class="hero-kicker">🏆 3D MINIATURE DIORAMA · 双篇剧情 · 60 秒混沌主厨挑战</div>
+            <h1 class="art-title hero-h1">章鱼小厨 3D · 魔性混沌厨房</h1>
+        </div>
+
+        <div class="hero-actions">
+            <div class="hero-btn-row">
+                <button type="button" data-game-action="Game.beginMainStory()" class="jelly-cta" style="padding:12px 26px;font-size:18px;">
+                    🍳 开始主剧情：做芝士火鸡面年糕
+                </button>
+                <button type="button" data-game-action="Game.startEscapeChapter()" class="bento-btn" style="padding:12px 20px;font-size:15px;">
+                    🥹 挑战番外篇：表情包失控逃生
+                </button>
+                <button type="button" data-game-action="Game.startRushMode()" class="bento-btn" style="padding:12px 20px;font-size:15px;background:#D9FF57;">
+                    🤪 60 秒魔性大乱炖
+                </button>
+            </div>
+            <div class="bento-pill hero-tip">
+                💡 直接点击 3D 锅具、食材、小章鱼、冰箱或水槽互动 • 拖拽空白处环绕 3D 视角 • 滚轮缩放特写
+            </div>
+        </div>
+    </div>
+
+    <!-- Chapter 1 Contextual 6-Step Culinary Action Bar -->
+    <div id="cook-bar">
+        <div class="step-pills">
+            <span id="step-pill-1" class="step-pill current">1.点火下年糕面饼</span>
+            <span id="step-pill-2" class="step-pill">2.木筷画圈搅散</span>
+            <span id="step-pill-3" class="step-pill">3.挤辣酱翻炒</span>
+            <span id="step-pill-4" class="step-pill">4.双层芝士拉丝</span>
+            <span id="step-pill-5" class="step-pill">5.小熊盘奶茶嗦面</span>
+            <span id="step-pill-6" class="step-pill">6.洗盘吃芒果蛋糕</span>
+        </div>
+
+        <div class="bento-pill cook-dock">
+            <div class="cook-dock-info">
+                <span id="cook-step-icon" class="cook-dock-icon">🔥</span>
+                <div class="cook-dock-text">
+                    <div id="cook-step-title" class="cook-dock-title">步骤 1/6：点火下年糕与面饼</div>
+                    <div id="cook-step-desc" class="cook-dock-desc">点击 3D 卡式炉红色旋钮点燃蓝色火焰！</div>
+                </div>
+            </div>
+            <button type="button" id="cook-action-btn" data-game-action="Game.triggerCookQuickAction()" class="bento-btn cook-cta">
+                🔥 旋钮点火
+            </button>
+        </div>
+    </div>
+
+    <!-- Chapter 2 Escape Sequel On-Screen Controls -->
+    <div id="touch-controls">
+        <div class="touch-pad">
+            <button type="button" id="btn-left" class="bento-btn dir-btn" aria-label="向左移动">◀</button>
+            <button type="button" id="btn-right" class="bento-btn dir-btn" aria-label="向右移动">▶</button>
+        </div>
+        <button type="button" id="btn-jump" class="bento-btn jump-btn" aria-label="Q弹跳跃">🔼 Q弹起跳</button>
+    </div>
+
+    <!-- Chapter 2 Mission Toast -->
+    <div id="mission-toast">
+        <div class="bento-pill toast-inner">
+            <span id="mission-icon" style="font-size:22px;">♾️</span>
+            <div>
+                <div id="mission-title" style="font-weight:900;font-size:13px;">第 1 波 · 厨房精神状态未知</div>
+                <div id="mission-desc" style="font-size:12px;color:rgba(51,37,29,0.8);font-weight:600;">随机异变即将发生，第 5 波双重叠加，第 8 波三重叠加。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Web Audio ASMR Foley Drawer -->
+    <aside id="synth-drawer" class="bento-pill">
+        <div class="drawer-head">
+            <span>🎛️ Web Audio ASMR 拟音台</span>
+            <button type="button" class="drawer-close" data-game-action="UI.toggleSynthDrawer()">✕</button>
+        </div>
+        <div class="synth-grid">
+            <button type="button" data-game-action="SoundEngine.playStoveIgnite()" class="bento-btn synth-pad">🔥 卡式炉点火</button>
+            <button type="button" data-game-action="SoundEngine.playBubble()" class="bento-btn synth-pad">🫧 沸水咕嘟</button>
+            <button type="button" data-game-action="SoundEngine.playSauceSqueeze(1.1)" class="bento-btn synth-pad">🧀 芝士拉丝</button>
+            <button type="button" data-game-action="SoundEngine.playSlurp()" class="bento-btn synth-pad">🍜 嗦面吸奶茶</button>
+            <button type="button" data-game-action="SoundEngine.playWaterRinse()" class="bento-btn synth-pad">💧 水槽冲盘</button>
+            <button type="button" data-game-action="SoundEngine.playChime886()" class="bento-btn synth-pad btn-amber">✨ 886 叮咚</button>
+            <button type="button" data-game-action="SoundEngine.playPotClang()" class="bento-btn synth-pad">🥘 锅盖哐当</button>
+            <button type="button" data-game-action="SoundEngine.playMemeLaugh()" class="bento-btn synth-pad btn-pink">🤪 章鱼鬼畜笑</button>
+        </div>
+    </aside>
+
+    <!-- 60-Second Chaos Chef: rhythm, holds, chords, thief event & boss -->
+    <section id="rush-ui" aria-label="魔性大乱炖游戏区">
+        <div class="rush-status">
+            <div class="bento-pill rush-time-card">
+                <span class="rush-micro-label">TIME</span>
+                <span id="rush-time">60.0</span>
+            </div>
+            <div class="bento-pill rush-combo-card">
+                <span class="rush-micro-label">COMBO</span>
+                <span id="rush-combo">0</span>
+            </div>
+        </div>
+
+        <div id="rush-event-chip" class="rush-event-chip">🍳 跟住节拍，把食材扔进锅</div>
+
+        <div id="rush-boss-hud" class="rush-boss-hud">
+            <div class="rush-boss-track"><div id="rush-boss-fill"></div></div>
+        </div>
+
+        <button id="rush-thief-btn" type="button" class="bento-btn" data-game-action="Game.bonkRushOctopus()" aria-label="拍醒偷菜的章鱼">🐙👋</button>
+
+        <div class="rush-bottom">
+            <div class="rush-track-shell">
+                <div class="rush-fever-track"><div id="rush-fever-fill"></div></div>
+                <div class="rush-hit-zone"></div>
+                <div id="rush-notes"></div>
+                <div id="rush-judgement">✦</div>
+            </div>
+            <div class="rush-actions">
+                <button type="button" class="bento-btn rush-action" data-rush-action="0" aria-label="投入年糕"><small>A / 1</small>🍡</button>
+                <button type="button" class="bento-btn rush-action" data-rush-action="1" aria-label="搅拌"><small>S / 2</small>🥢</button>
+                <button type="button" class="bento-btn rush-action" data-rush-action="2" aria-label="加入辣酱"><small>D / 3</small>🌶️</button>
+                <button type="button" class="bento-btn rush-action" data-rush-action="3" aria-label="芝士拉丝，部分音符需要长按"><small>F / 4</small>🧀</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Polaroid Celebration & Sequel Bridge Modal -->
+    <div id="result-modal">
+        <div class="bento-pill result-card">
+            <div id="result-badge" class="result-badge">3D 拍立得纪念 · POLAROID EDITION</div>
+            <div>
+                <div class="polaroid-frame">
+                    <canvas id="result-octo-canvas" width="100" height="100" style="width:92px;height:92px;display:block;"></canvas>
+                </div>
+            </div>
+            <h3 id="result-title" class="art-title" style="font-size:28px;margin-bottom:6px;">886 美味收工！</h3>
+            <p id="result-desc" style="font-size:13px;font-weight:700;color:rgba(51,37,29,0.82);margin:0;line-height:1.5;">
+                3D 芝士火鸡面年糕、奶盖珍珠奶茶与双层芒果奶油蛋糕全部享用完毕！
+            </p>
+
+            <div class="result-stats">
+                <div class="stat-box">
+                    <div id="result-stat1-label" class="stat-label">烹饪美味度</div>
+                    <div id="final-score" class="stat-val">100%</div>
+                </div>
+                <div class="stat-box">
+                    <div id="result-stat2-label" class="stat-label">小章鱼治愈值</div>
+                    <div id="final-combo" class="stat-val">MAX 🥰</div>
+                </div>
+            </div>
+
+            <div id="bridge-escape-box" class="hidden" style="margin-bottom:10px;">
+                <button type="button" data-game-action="Game.startEscapeChapter()" class="alert-cta">
+                    🚨 警报！锅里最后一块年糕逃跑了<br>➔ 进入3D无尽番外《年糕的逃生计划》
+                </button>
+            </div>
+
+            <div class="result-btn-row">
+                <button type="button" id="next-act-btn" data-game-action="Game.nextAct()" class="jelly-cta" style="flex:1;padding:10px 16px;font-size:15px;">
+                    下一幕冒险 ➔
+                </button>
+                <button type="button" data-game-action="Game.retryCurrent()" class="bento-btn" style="flex:1;padding:10px 14px;font-size:14px;">
+                    🔄 再玩一次
+                </button>
+            </div>
+        </div>
+    </div>
+
+    
+  </div>
+</body>
+</html>
