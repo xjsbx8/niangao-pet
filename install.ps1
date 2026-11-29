@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Install / uninstall the Niangao desktop pet (年糕桌宠) on Windows x64.
+  Install / uninstall the Niangao desktop pet on Windows x64.
 
 .DESCRIPTION
   Downloads the latest portable build from GitHub Releases, verifies SHA-256,
@@ -14,7 +14,7 @@
     .\install.ps1                 # install or upgrade, then launch
     .\install.ps1 -NoLaunch       # install only
     .\install.ps1 -Json           # machine-readable result
-    .\install.ps1 -Uninstall      # remove app, shortcuts (keeps nothing behind)
+    .\install.ps1 -Uninstall      # remove app and shortcuts
 
 .PARAMETER Version
   Release tag to install, e.g. v1.0.0. Default: latest.
@@ -31,11 +31,12 @@
 .PARAMETER Json
   Print a single JSON object as the last line (for agents / automation).
 
-.EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/xjsbx8/niangao-pet/main/install.ps1 | iex"
+.PARAMETER ZipPath
+  Install from a local zip instead of downloading (offline / mirror install).
 
 .NOTES
-  Windows 10/11 x64 only. The build is unsigned, so SmartScreen may warn on first run.
+  Windows 10/11 x64 only. App name is read from the package itself, so this
+  script stays ASCII-only and works under Windows PowerShell 5.1.
 #>
 [CmdletBinding()]
 param(
@@ -43,46 +44,67 @@ param(
   [string]$Dir,
   [switch]$NoLaunch,
   [switch]$Uninstall,
+  [string]$ZipPath,
   [switch]$Json
 )
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
 $Repo = 'xjsbx8/niangao-pet'
-$AppName = '年糕桌宠'
 $StartedAt = Get-Date
 
 if (-not $Dir -or $Dir.Trim() -eq '') {
   $Dir = Join-Path $env:LOCALAPPDATA 'Programs\NiangaoPet'
 }
 $Dir = [System.IO.Path]::GetFullPath($Dir)
-$Exe = Join-Path $Dir ($AppName + '.exe')
 $Desktop = [Environment]::GetFolderPath('Desktop')
 $StartMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
-$LnkDesktop = Join-Path $Desktop ($AppName + '.lnk')
-$LnkStart = Join-Path $StartMenu ($AppName + '.lnk')
+$AppExeName = $null   # discovered from the package
+$Exe = $null
+$LnkDesktop = $null
+$LnkStart = $null
 
 function Write-Step([string]$Text) {
-  if (-not $Json) { Write-Host ("[niangao] " + $Text) }
+  if (-not $Json) { Write-Host ('[niangao] ' + $Text) }
+}
+
+function Find-AppExe([string]$Root) {
+  if (-not (Test-Path -LiteralPath $Root)) { return $null }
+  $candidates = @(Get-ChildItem -LiteralPath $Root -Filter '*.exe' -File -ErrorAction SilentlyContinue)
+  if ($candidates.Count -eq 0) { return $null }
+  return ($candidates | Sort-Object Length -Descending | Select-Object -First 1)
 }
 
 function Get-ProcessSafe([string]$Name) {
+  if (-not $Name) { return @() }
   try { return @(Get-Process -Name $Name -ErrorAction SilentlyContinue) } catch { return @() }
 }
 
-function Stop-App {
-  $procs = Get-ProcessSafe $AppName
-  foreach ($p in $procs) {
-    try { $p.CloseMainWindow() | Out-Null } catch { }
-  }
-  Start-Sleep -Milliseconds 800
-  foreach ($p in (Get-ProcessSafe $AppName)) {
-    try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch { }
-  }
+function Stop-App([string]$Name) {
+  $procs = Get-ProcessSafe $Name
+  foreach ($p in $procs) { try { $p.CloseMainWindow() | Out-Null } catch { } }
+  Start-Sleep -Milliseconds 900
+  foreach ($p in (Get-ProcessSafe $Name)) { try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch { } }
   Start-Sleep -Milliseconds 400
   return $procs.Count
+}
+
+function New-Shortcuts {
+  $shell = New-Object -ComObject WScript.Shell
+  foreach ($path in @($LnkDesktop, $LnkStart)) {
+    if (-not $path) { continue }
+    try {
+      $lnk = $shell.CreateShortcut($path)
+      $lnk.TargetPath = $Exe
+      $lnk.WorkingDirectory = $Dir
+      $lnk.IconLocation = ($Exe + ',0')
+      $lnk.Description = 'Niangao desktop pet'
+      $lnk.Save()
+    } catch { }
+  }
 }
 
 function Remove-Shortcuts {
@@ -90,20 +112,6 @@ function Remove-Shortcuts {
     if ($path -and (Test-Path -LiteralPath $path)) {
       Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
     }
-  }
-}
-
-function New-Shortcuts {
-  $shell = New-Object -ComObject WScript.Shell
-  foreach ($path in @($LnkDesktop, $LnkStart)) {
-    try {
-      $lnk = $shell.CreateShortcut($path)
-      $lnk.TargetPath = $Exe
-      $lnk.WorkingDirectory = $Dir
-      $lnk.IconLocation = ($Exe + ',0')
-      $lnk.Description = '年糕桌宠 - 桌面悬浮章鱼'
-      $lnk.Save()
-    } catch { }
   }
 }
 
@@ -117,7 +125,6 @@ function Invoke-Download([string]$Url, [string]$OutFile) {
     } catch {
       $lastError = $_.Exception.Message
       if (Test-Path -LiteralPath $OutFile) { Remove-Item -LiteralPath $OutFile -Force -ErrorAction SilentlyContinue }
-      # fallback to curl.exe (handles more proxies / TLS quirks)
       if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
         try {
           & curl.exe -sSL --ssl-no-revoke --retry 3 --retry-delay 2 -o $OutFile $Url
@@ -127,7 +134,11 @@ function Invoke-Download([string]$Url, [string]$OutFile) {
       Start-Sleep -Seconds (2 * $i)
     }
   }
-  throw ("下载失败：" + $lastError)
+  throw ('Download failed: ' + $lastError)
+}
+
+function Get-Text([string]$Url) {
+  try { return (Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 60).Content } catch { return $null }
 }
 
 function Expand-Zip([string]$Zip, [string]$Destination) {
@@ -137,6 +148,7 @@ function Expand-Zip([string]$Zip, [string]$Destination) {
   if ($tar) {
     & $tar.Source -xf $Zip -C $Destination
     if ($LASTEXITCODE -eq 0 -and (Get-ChildItem -LiteralPath $Destination -Force | Measure-Object).Count -gt 0) { return }
+    Get-ChildItem -LiteralPath $Destination -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
   }
   Expand-Archive -LiteralPath $Zip -DestinationPath $Destination -Force
 }
@@ -149,33 +161,47 @@ function Finish([bool]$Ok, [string]$Action, $Extra) {
     repo      = ('https://github.com/' + $Repo)
     dir       = $Dir
     exe       = $Exe
+    exeName   = $AppExeName
     version   = $Version
     launched  = $false
     shortcuts = @{ desktop = $LnkDesktop; startMenu = $LnkStart }
     seconds   = [Math]::Round(((Get-Date) - $StartedAt).TotalSeconds, 1)
   }
-  if ($Extra) {
-    foreach ($k in $Extra.Keys) { $result[$k] = $Extra[$k] }
-  }
+  if ($Extra) { foreach ($k in $Extra.Keys) { $result[$k] = $Extra[$k] } }
   if ($Json) {
-    Write-Output ($result | ConvertTo-Json -Compress -Depth 5)
-  } else {
-    if ($Ok) {
-      Write-Host ''
-      Write-Host ("[niangao] 完成：" + $Action + "  " + $Dir)
-      if ($result['launched']) { Write-Host '[niangao] 桌宠已启动，看屏幕右下角。' }
-      Write-Host '[niangao] 卸载：install.ps1 -Uninstall'
-    } else {
-      Write-Host ''
-      Write-Host ("[niangao] 失败：" + $result['error'])
+    # Escape non-ASCII to \uXXXX so the JSON survives any console code page.
+    $jsonText = $result | ConvertTo-Json -Compress -Depth 5
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($ch in $jsonText.ToCharArray()) {
+      $code = [int]$ch
+      if ($code -gt 127) { [void]$sb.Append(('\u{0:x4}' -f $code)) } else { [void]$sb.Append($ch) }
     }
+    Write-Output $sb.ToString()
+  } elseif ($Ok) {
+    Write-Host ''
+    Write-Host ('[niangao] OK: ' + $Action + ' -> ' + $Dir)
+    if ($result['launched']) { Write-Host '[niangao] The pet is running now.' }
+    Write-Host '[niangao] Uninstall: install.ps1 -Uninstall'
+  } else {
+    Write-Host ''
+    Write-Host ('[niangao] FAILED: ' + $result['error'])
   }
+}
+
+# Resolve existing install (for uninstall / upgrade / shortcut naming)
+$existing = Find-AppExe $Dir
+if ($existing) {
+  $AppExeName = $existing.Name
+  $Exe = $existing.FullName
+  $LnkDesktop = Join-Path $Desktop ([System.IO.Path]::GetFileNameWithoutExtension($AppExeName) + '.lnk')
+  $LnkStart = Join-Path $StartMenu ([System.IO.Path]::GetFileNameWithoutExtension($AppExeName) + '.lnk')
 }
 
 # ---------------------------------------------------------------- uninstall
 if ($Uninstall) {
-  Write-Step '正在卸载…'
-  $killed = Stop-App
+  Write-Step 'Uninstalling...'
+  $procName = if ($AppExeName) { [System.IO.Path]::GetFileNameWithoutExtension($AppExeName) } else { $null }
+  $killed = Stop-App $procName
   Remove-Shortcuts
   $removed = $false
   if (Test-Path -LiteralPath $Dir) {
@@ -183,13 +209,13 @@ if ($Uninstall) {
       Remove-Item -LiteralPath $Dir -Recurse -Force
       $removed = $true
     } catch {
-      Finish $false 'uninstall' @{ error = ('删除目录失败，请先关闭桌宠后重试：' + $_.Exception.Message); stillPresent = (Test-Path -LiteralPath $Dir) }
+      Finish $false 'uninstall' @{ error = ('Cannot remove folder: ' + $_.Exception.Message); stillPresent = $true }
       exit 1
     }
   }
-  $stillThere = (Test-Path -LiteralPath $Exe) -or (Test-Path -LiteralPath $LnkDesktop) -or (Test-Path -LiteralPath $LnkStart)
+  $stillThere = (Test-Path -LiteralPath $Dir) -or ($LnkDesktop -and (Test-Path -LiteralPath $LnkDesktop)) -or ($LnkStart -and (Test-Path -LiteralPath $LnkStart))
   if ($stillThere) {
-    Finish $false 'uninstall' @{ error = '仍有残留文件或快捷方式'; stillPresent = $true }
+    Finish $false 'uninstall' @{ error = 'Leftover files or shortcuts remain'; stillPresent = $true }
     exit 1
   }
   Finish $true 'uninstall' @{ removed = $removed; stoppedProcesses = $killed; files = 0 }
@@ -203,48 +229,63 @@ try {
   $releaseUrl = if ($Version -eq 'latest') { "https://api.github.com/repos/$Repo/releases/latest" } else { "https://api.github.com/repos/$Repo/releases/tags/$Version" }
   $release = Invoke-RestMethod -Uri $releaseUrl -Headers $headers -TimeoutSec 60
 } catch {
-  Write-Step ('GitHub API 不可用，改用直链回退：' + $_.Exception.Message)
+  Write-Step ('GitHub API unavailable, falling back to direct links: ' + $_.Exception.Message)
 }
 
 $assetName = $null
 $assetUrl = $null
 $expectSha = $null
 
+function Parse-Sums([string]$Text, [string]$Name) {
+  if (-not $Text) { return $null }
+  foreach ($line in ($Text -split "`n")) {
+    $t = $line.Trim()
+    if ($t -match '^([0-9a-fA-F]{64})\s+\*?(.+)$') {
+      $hash = $matches[1].ToLower()
+      $file = $matches[2].Trim()
+      if ($file -eq $Name) { return $hash }
+    }
+  }
+  return $null
+}
+
 if ($release) {
   $asset = @($release.assets | Where-Object { $_.name -like 'niangao-pet-win32-x64-*.zip' })[0]
-  if (-not $asset) { Finish $false 'install' @{ error = '该版本没有 Windows x64 压缩包' }; exit 1 }
+  if (-not $asset) { Finish $false 'install' @{ error = 'This release has no Windows x64 zip' }; exit 1 }
   $assetName = $asset.name
   $assetUrl = $asset.browser_download_url
   $Version = $release.tag_name
-  Write-Step ('目标版本 ' + $Version + '，资源 ' + $assetName)
+  Write-Step ('Release ' + $Version + ' asset ' + $assetName)
   $sumsAsset = @($release.assets | Where-Object { $_.name -eq 'SHA256SUMS.txt' })[0]
   if ($sumsAsset) {
-    try {
-      $sumsText = (Invoke-WebRequest -Uri $sumsAsset.browser_download_url -UseBasicParsing -TimeoutSec 60).Content
-      foreach ($line in ($sumsText -split "`n")) {
-        if ($line -match '([0-9a-fA-F]{64})\s+\*?(.+)$') {
-          if ($matches[2].Trim() -eq $assetName) { $expectSha = $matches[1].ToLower() }
-        }
-      }
-    } catch { }
+    $expectSha = Parse-Sums (Get-Text $sumsAsset.browser_download_url) $assetName
+    if (-not $expectSha) { $expectSha = Parse-Sums (Get-Text "https://github.com/$Repo/releases/latest/download/SHA256SUMS.txt") $assetName }
   }
 } else {
-  Write-Step '按 latest 直链解析安装包…'
-  $sumsUrl = "https://github.com/$Repo/releases/latest/download/SHA256SUMS.txt"
-  try {
-    $sumsText = (Invoke-WebRequest -Uri $sumsUrl -UseBasicParsing -TimeoutSec 60).Content
+  Write-Step 'Resolving latest release without the API...'
+  $sumsText = Get-Text "https://github.com/$Repo/releases/latest/download/SHA256SUMS.txt"
+  if ($sumsText) {
     foreach ($line in ($sumsText -split "`n")) {
-      if ($line -match '([0-9a-fA-F]{64})\s+\*?(.+)$') {
-        if ($matches[2].Trim() -like 'niangao-pet-win32-x64-*.zip') {
-          $assetName = $matches[2].Trim()
-          $expectSha = $matches[1].ToLower()
-        }
+      $t = $line.Trim()
+      if ($t -match '^([0-9a-fA-F]{64})\s+\*?(niangao-pet-win32-x64-.+\.zip)$') {
+        $expectSha = $matches[1].ToLower()
+        $assetName = $matches[2].Trim()
       }
     }
-  } catch { }
-  if (-not $assetName) { Finish $false 'install' @{ error = '无法解析下载地址，请检查网络或手动从 Releases 下载' }; exit 1 }
+  }
+  if (-not $assetName) { Finish $false 'install' @{ error = 'Cannot resolve download URL; try the Releases page' }; exit 1 }
   $assetUrl = "https://github.com/$Repo/releases/latest/download/$assetName"
-  $Version = 'latest'
+}
+
+# ---------------------------------------------------------------- local zip
+$LocalZip = $null
+if ($ZipPath) {
+  $LocalZip = [System.IO.Path]::GetFullPath($ZipPath)
+  if (-not (Test-Path -LiteralPath $LocalZip)) { Finish $false 'install' @{ error = ('Local zip not found: ' + $LocalZip) }; exit 1 }
+  $assetName = [System.IO.Path]::GetFileName($LocalZip)
+  $assetUrl = $LocalZip
+  $Version = 'local'
+  $expectSha = $null
 }
 
 # ---------------------------------------------------------------- download
@@ -254,42 +295,51 @@ $zipPath = Join-Path $tempRoot $assetName
 $stage = Join-Path $tempRoot 'app'
 
 try {
-  Write-Step '正在下载（约 140 MB）…'
-  Invoke-Download $assetUrl $zipPath
+  if ($LocalZip) {
+    Write-Step 'Using local package...'
+    Copy-Item -LiteralPath $LocalZip -Destination $zipPath -Force
+  } else {
+    Write-Step 'Downloading (~140 MB)...'
+    Invoke-Download $assetUrl $zipPath
+  }
   $sizeMb = [Math]::Round((Get-Item -LiteralPath $zipPath).Length / 1MB, 1)
-  Write-Step ('下载完成 ' + $sizeMb + ' MB，校验 SHA-256…')
+  Write-Step ('Downloaded ' + $sizeMb + ' MB, checking SHA-256...')
 
   $actualSha = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLower()
+  if (-not $expectSha) { Write-Step 'No published checksum found; reporting computed hash only.' }
   if ($expectSha -and $actualSha -ne $expectSha) {
-    Finish $false 'install' @{ error = 'SHA-256 不匹配，已中止'; expected = $expectSha; actual = $actualSha }
+    Finish $false 'install' @{ error = 'SHA-256 mismatch, aborted'; expected = $expectSha; actual = $actualSha }
     exit 1
   }
-  if (-not $expectSha) { Write-Step '未取得官方校验值，仅计算哈希' }
 
-  Write-Step '解压…'
+  Write-Step 'Extracting...'
   Expand-Zip $zipPath $stage
-  if (-not (Test-Path -LiteralPath (Join-Path $stage ($AppName + '.exe')))) {
-    Finish $false 'install' @{ error = '压缩包内未找到主程序' }
-    exit 1
-  }
+  $packedExe = Find-AppExe $stage
+  if (-not $packedExe) { Finish $false 'install' @{ error = 'No .exe found inside the package' }; exit 1 }
 
-  Write-Step '安装到 ' + $Dir
-  $null = Stop-App
+  $AppExeName = $packedExe.Name
+  $Exe = Join-Path $Dir $AppExeName
+  $LnkDesktop = Join-Path $Desktop ([System.IO.Path]::GetFileNameWithoutExtension($AppExeName) + '.lnk')
+  $LnkStart = Join-Path $StartMenu ([System.IO.Path]::GetFileNameWithoutExtension($AppExeName) + '.lnk')
+
+  Write-Step ('Installing to ' + $Dir)
+  $null = Stop-App ([System.IO.Path]::GetFileNameWithoutExtension($AppExeName))
   if (Test-Path -LiteralPath $Dir) { Remove-Item -LiteralPath $Dir -Recurse -Force }
   New-Item -ItemType Directory -Force -Path $Dir | Out-Null
   Get-ChildItem -LiteralPath $stage -Force | Move-Item -Destination $Dir -Force
-  # 去掉从网络继承的“来自其他计算机”标记，避免首次启动被 SmartScreen 拦下
+  # Drop the "downloaded from the internet" mark so the first launch is not blocked
   Get-ChildItem -LiteralPath $Dir -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
   New-Shortcuts
 
   $files = (Get-ChildItem -LiteralPath $Dir -Recurse -File | Measure-Object).Count
   $launched = $false
   if (-not $NoLaunch) {
-    Write-Step '启动桌宠…'
+    Write-Step 'Starting the pet...'
     Start-Process -FilePath $Exe -WorkingDirectory $Dir
+    $procName = [System.IO.Path]::GetFileNameWithoutExtension($AppExeName)
     for ($i = 0; $i -lt 30; $i++) {
       Start-Sleep -Milliseconds 500
-      $p = @(Get-Process -Name $AppName -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 })
+      $p = @(Get-Process -Name $procName -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 })
       if ($p.Count -gt 0) { $launched = $true; break }
     }
   }
@@ -297,6 +347,7 @@ try {
   Finish $true 'install' ([ordered]@{
       files    = $files
       sha256   = $actualSha
+      verified = [bool]$expectSha
       launched = $launched
       asset    = $assetName
     })

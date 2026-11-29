@@ -47,8 +47,9 @@ $s = irm https://raw.githubusercontent.com/xjsbx8/niangao-pet/main/install.ps1
 | `-Version <tag>` | 指定版本，如 `v1.0.0`，默认 `latest` |
 | `-Dir <path>` | 自定义安装目录 |
 | `-NoLaunch` | 只安装不启动（无 GUI 的自动化环境用这个） |
-| `-Json` | 只输出 JSON 结果 |
+| `-Json` | 只输出 JSON 结果（非 ASCII 字符会转成 `\uXXXX`，任何代码页都能解析） |
 | `-Uninstall` | 卸载（结束进程、删目录、删两个快捷方式） |
+| `-ZipPath <zip>` | 用本地 zip 安装（离线 / 内网镜像场景） |
 
 ## 验证安装成功
 
