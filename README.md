@@ -13,6 +13,20 @@
 
 无需安装 Node.js，无需联网。卸载就是删掉整个目录。
 
+### 一句话安装（也可以直接让 AI Agent 装）
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/xjsbx8/niangao-pet/main/install.ps1 | iex"
+```
+
+脚本自动完成下载、SHA-256 校验、解压、建快捷方式、启动；重复执行就是原地升级。
+
+- 只装不启动：加 `-NoLaunch`
+- 只要机器可读结果：`-Json`
+- 卸载：`-Uninstall`
+
+给 Agent 的完整说明（参数、返回的 JSON、验证与失败处理）见 [AGENTS.md](AGENTS.md)。
+
 | | |
 |---|---|
 | ![](docs/screenshots/pet.png) | ![](docs/screenshots/story.png) |
