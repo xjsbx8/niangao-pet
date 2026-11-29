@@ -35,8 +35,10 @@ $s = irm https://raw.githubusercontent.com/xjsbx8/niangao-pet/main/install.ps1
 成功时最后一行是 JSON：
 
 ```json
-{"ok":true,"action":"install","app":"niangao-pet","repo":"https://github.com/xjsbx8/niangao-pet","dir":"C:\\Users\\<user>\\AppData\\Local\\Programs\\NiangaoPet","exe":"...\\年糕桌宠.exe","version":"v1.0.0","launched":true,"shortcuts":{"desktop":"...","startMenu":"..."},"seconds":42.1,"files":75,"sha256":"302d...","asset":"niangao-pet-win32-x64-v1.0.0.zip"}
+{"ok":true,"action":"install","app":"niangao-pet","repo":"https://github.com/xjsbx8/niangao-pet","dir":"C:\\Users\\<user>\\AppData\\Local\\Programs\\NiangaoPet","exe":"...\\\u5e74\u7cd5\u684c\u5ba0.exe","exeName":"\u5e74\u7cd5\u684c\u5ba0.exe","version":"v1.0.0","launched":true,"shortcuts":{"desktop":"...","startMenu":"..."},"seconds":111.3,"files":75,"sha256":"302d...","verified":true,"asset":"niangao-pet-win32-x64-v1.0.0.zip"}
 ```
+
+非 ASCII 字符（中文路径）会转成 `\uXXXX`，按标准 JSON 解析即可还原，不会被控制台代码页破坏。
 
 失败时 `ok=false`，并带 `error`，退出码为 1。
 
