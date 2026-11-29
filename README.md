@@ -6,7 +6,7 @@
 
 ## 下载即用（Windows 10/11 x64）
 
-1. 打开 [Releases](../../releases/latest)，下载 `年糕桌宠-win32-x64.zip`
+1. 打开 [Releases](https://github.com/xjsbx8/niangao-pet/releases/latest)，下载 `niangao-pet-win32-x64-v1.0.0.zip`（140.8 MB）
 2. 解压到任意目录（**不要只把 exe 单独拷出来**，它依赖同目录的 dll 和 resources）
 3. 双击 `年糕桌宠.exe`
 4. 首次运行若出现 SmartScreen「未知发布者」，点「更多信息 → 仍要运行」（未做代码签名）
